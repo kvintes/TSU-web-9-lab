@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>lab 9</title>
+</head>
+<body>
+    <style>
+         *,
+        *::after,
+        *::before{
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            color: var(--color-black);
+            font-size: 40px;
+        }
+        .page{
+            height: 100dvh;
+            overflow: hidden;
+            position: relative;
+            display: flex;
+        }
+        .d-flex{
+            display: flex;
+        }
+        .d-flex-column{
+            display: flex;
+            flex-direction: column;
+        }
+        .d-flex-center{
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .calc{
+            border: 4px solid rgb(0, 172, 229);
+            height: fit-content;
+            padding: 30px;
+            gap: 10px;
+            & > .calc__panel{
+                display: grid;
+                grid-template-areas: 
+                    "b7 b8 b9 b-den b-c"
+                    "b4 b5 b6 b-mul b-del"
+                    "b1 b2 b3 b-min b-eq"
+                    "b0 b0 b-dot b-pls b-eq";
+            }
+            & > .calc__field{
+                border: 1px solid;
+                height: 80px;
+                display: flex;
+                align-items: center;
+                position: relative;
+
+                & > input{
+                    height: 100%;
+                    width: 100%;
+                    text-align: end;
+                }
+            }
+        }
+        button{
+            padding: 50px;
+        }
+
+    </style>
+    <div class="page">
+        <div class="calc d-flex-column">
+            <div class="calc__field">
+                <input type="text" pattern="[0-9]">
+            </div>
+            <div class="calc__panel" id="calcPanel">
+            </div>
+        </div>
+    </div>
+</body>
+<script>
+    const calcPanel = document.getElementById('calcPanel');
+    const inputField = document.querySelector('input');
+
+    addSymbolToEndInput = (s) => () => inputField.value += s;
+    const buttons = [
+        { value: 7, garea: 'b7', onClick: addSymbolToEndInput(7) },
+        { value: 8, garea: 'b8', onClick: addSymbolToEndInput(8) },
+        { value: 9, garea: 'b9', onClick: addSymbolToEndInput(9) },
+        { value: '/', garea: 'b-den', onClick: addSymbolToEndInput('/') },
+        { value: 'C', garea: 'b-c', onClick: () => inputField.value = '' },
+
+        { value: 4, garea: 'b4', onClick: addSymbolToEndInput(4) },
+        { value: 5, garea: 'b5', onClick: addSymbolToEndInput(5) },
+        { value: 6, garea: 'b6', onClick: addSymbolToEndInput(6) },
+        { value: '*', garea: 'b-mul', onClick: addSymbolToEndInput('*') },
+        { value: '<-', garea: 'b-del', onClick: () => inputField.value = inputField.value.slice(0, -1) },
+
+        { value: 1, garea: 'b1', onClick: addSymbolToEndInput(1) },
+        { value: 2, garea: 'b2', onClick: addSymbolToEndInput(2) },
+        { value: 3, garea: 'b3', onClick: addSymbolToEndInput(3) },
+        { value: '-', garea: 'b-min', onClick: addSymbolToEndInput('-') },
+        { value: '=', garea: 'b-eq', onClick: () => {
+            try{
+                inputField.value = eval(inputField.value);
+            } catch(e){
+                alert('Ошибка - проверьте выражение')
+            }
+        } },
+
+        { value: 0, garea: 'b0', onClick: addSymbolToEndInput(0) },
+        { value: '.', garea: 'b-dot', onClick: addSymbolToEndInput('.') },
+        { value: '+', garea: 'b-pls', onClick: addSymbolToEndInput('+') },
+    ];
+    buttons.forEach(el => {
+        const btn = document.createElement('button');
+        btn.textContent = el.value;
+        btn.style.gridArea = el.garea;
+        calcPanel.append(btn);
+
+        btn.addEventListener('click', el.onClick);
+    });
+    
+    inputField.addEventListener('input', (e) => {
+        e.target.value = e.target.value
+            .replaceAll(/[^0-9*/+\.-]/g, '')
+            .replaceAll(/([+*/-])\1+/g, '$1')
+            .replaceAll(/\.{2,}/g, '.')
+    })
+</script>
+</html>
